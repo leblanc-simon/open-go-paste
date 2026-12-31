@@ -1,4 +1,5 @@
 /server/assets/css/custom.css
+/build/
 /datas/*
 !/datas/.gitkeep
 /release/open-go-paste-*.tar.bz2

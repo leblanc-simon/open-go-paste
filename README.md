@@ -190,6 +190,13 @@ cd server && go test -race ./...   # server
 npm install && npm test            # crypto and markdown sanitizer
 ```
 
+### Release
+
+Pushing a tag (`1.2.3` or `v1.2.3`) runs `.github/workflows/release.yml`: tests,
+then `make binaries`, then a GitHub release carrying the static binaries for
+linux and darwin (amd64, arm64) and windows (amd64). The paste storage is not
+part of it: create the folder and point `OPEN_GO_PASTE_DATAS_FOLDER` at it.
+
 ## Thanks
 
 * https://highlightjs.org/

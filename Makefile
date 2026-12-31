@@ -2,6 +2,8 @@ VERSION := $(shell git tag | tail -n1)
 MKFILE_PATH := $(abspath $(lastword $(MAKEFILE_LIST)))
 CURRENT_DIR := $(patsubst %/,%,$(dir $(MKFILE_PATH)))
 OUTDIR := ${CURRENT_DIR}/release/${VERSION}
+BUILD_PATH := $(CURRENT_DIR)/build
+PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64
 
 # The version is compiled in, so --version reports the tag the binary was cut
 # from rather than the "develop" default.
@@ -28,6 +30,15 @@ release: prod ## Generate a production release
 	tar -cjf $(OUTDIR)/../open-go-paste-$(VERSION).tar.bz2 -C $(OUTDIR) .
 	rm -fr $(OUTDIR) || true
 
-.PHONY: help
+binaries: ## Build the static binaries published by the release workflow
+	mkdir -p $(BUILD_PATH)
+	cd $(CURRENT_DIR)/server; set -e; for platform in $(PLATFORMS); do \
+		os=$${platform%/*}; arch=$${platform#*/}; ext=; \
+		if [ "$$os" = windows ]; then ext=.exe; fi; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags "-s -w $(LDFLAGS)" \
+			-o $(BUILD_PATH)/open-go-paste-$(VERSION)-$$os-$$arch$$ext .; \
+	done
+
+.PHONY: help binaries
 .DEFAULT_GOAL := help
 .SHELLFLAGS += -e
